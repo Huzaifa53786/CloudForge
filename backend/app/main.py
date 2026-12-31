@@ -14,7 +14,7 @@ API responsibilities:
 
 Designed for the local single-user showcase.
 """
-
+import os
 import logging
 import tempfile
 
@@ -101,16 +101,27 @@ app = FastAPI(
 )
 
 
+
 # --------------------------------------------------
 # CORS
 # --------------------------------------------------
 
-allowed_origins = [
+local_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
+
+production_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+allowed_origins = list(dict.fromkeys(
+    local_origins + production_origins
+))
 
 app.add_middleware(
     CORSMiddleware,
@@ -119,7 +130,6 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
-
 
 # --------------------------------------------------
 # IN-MEMORY CONVERSATION STORE
