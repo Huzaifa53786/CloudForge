@@ -380,10 +380,4 @@ Computer Science Undergraduate | AI Engineering | Generative AI | Agentic AI
 
 ---
 
-## 📄 License
-
-Add a license before redistributing or using this project under an open-source license.
-
----
-
 **CloudForge — Learn smarter. Understand deeper. Study better.**
