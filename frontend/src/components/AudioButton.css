@@ -1,0 +1,77 @@
+
+.audio-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.audio-play-button,
+.audio-stop-button {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.audio-play-button:hover,
+.audio-stop-button:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.audio-play-button.playing {
+  color: #2563eb;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.audio-play-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.audio-play-button svg,
+.audio-stop-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.audio-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #cbd5e1;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: audio-spin 0.7s linear infinite;
+}
+
+.audio-button-message {
+  font-size: 12px;
+  color: #64748b;
+}
+
+@keyframes audio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-spinner {
+    animation: none;
+  }
+}

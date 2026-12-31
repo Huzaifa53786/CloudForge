@@ -1,0 +1,24 @@
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+
+# AWS
+.aws-sam/
+
+# IDE
+.vscode/
+
+# Local TTS test output
+backend/speech-test.mp3
