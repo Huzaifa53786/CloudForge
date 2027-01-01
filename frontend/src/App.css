@@ -254,7 +254,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background-color: #83a8d3;
   background-image:
     linear-gradient(180deg, rgba(21, 54, 96, .10) 0%, rgba(255,255,255,.02) 43%, rgba(22,54,95,.17) 100%),
-    url("/cloudforge-sky.jpg");
+    url("https://images.unsplash.com/photo-1515253749616-f279444344a4?auto=format&fit=crop&fm=jpg&q=85&w=2400");
   background-size: cover;
   background-position: center 49%;
   background-repeat: no-repeat;
