@@ -76,7 +76,8 @@ function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [draftQuestion, setDraftQuestion] = useState("");
-  const [pendingQuestion, setPendingQuestion] = useState("");
+  const [pendingQuestion, setPendingQuestion] = useState(null);
+  const pendingQuestionIdRef = useRef(0);
 
   const inputRef = useRef(null);
   const profileRef = useRef(null);
@@ -238,7 +239,7 @@ function App() {
       return;
     }
 
-    setPendingQuestion(question);
+    setPendingQuestion({ id: ++pendingQuestionIdRef.current, question });
     setDraftQuestion("");
     setActiveSection("Study Workspace");
     setNotice("");
@@ -544,7 +545,7 @@ function App() {
                 <ChatWorkspace
                   documents={documents}
                   pendingQuestion={pendingQuestion}
-                  onPendingQuestionHandled={() => setPendingQuestion("")}
+                  onPendingQuestionHandled={() => setPendingQuestion(null)}
                 />
               </section>
             )}
