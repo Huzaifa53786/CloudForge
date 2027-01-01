@@ -28,7 +28,7 @@ function getApiError(payload) {
   return payload?.message || "Something went wrong.";
 }
 
-function ChatWorkspace({ documents = [] }) {
+function ChatWorkspace({ documents = [], pendingQuestion = '', onPendingQuestionHandled }) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
   const [conversationId, setConversationId] = useState(null);
@@ -58,10 +58,10 @@ function ChatWorkspace({ documents = [] }) {
   }
 
   // Send a question to FastAPI.
-  async function handleSubmit(event) {
+  async function handleSubmit(event, questionOverride) {
     event.preventDefault();
 
-    const submittedQuestion = question.trim();
+    const submittedQuestion = (questionOverride ?? question).trim();
 
     if (!submittedQuestion || isAsking) return;
 
@@ -148,6 +148,15 @@ function ChatWorkspace({ documents = [] }) {
       setIsAsking(false);
     }
   }
+
+  // Accept a question sent from the landing-page composer and use the same
+  // document-grounded API path as the regular chat composer.
+  useEffect(() => {
+    if (!pendingQuestion) return;
+    onPendingQuestionHandled?.();
+    if (documents.length === 0) return;
+    void handleSubmit({ preventDefault() {} }, pendingQuestion);
+  }, [pendingQuestion, documents.length]);
 
   const canAsk =
     question.trim().length > 0 &&
