@@ -65,6 +65,16 @@ function AzureMark() {
   );
 }
 
+function CloudBrand() {
+  return (
+    <svg className="brand-cloud" viewBox="0 0 42 34" aria-hidden="true">
+      <path fill="#1475ed" d="M11 27.5a9.5 9.5 0 0 1-1.4-18.9A13.2 13.2 0 0 1 33 13a7.5 7.5 0 0 1-1 14.5Z" />
+      <path fill="#3897ff" d="M9.6 8.6a13.2 13.2 0 0 1 23.1 4.2c-5.2-.7-9.8 1.4-13.5 5.3-2.5-5.4-5.5-8.1-9.6-9.5Z" />
+      <path fill="#1263d5" d="M11 27.5a9.5 9.5 0 0 1-1.4-18.9c4.5 1.7 7.4 4.9 9.6 9.5l-5.1 9.4Z" />
+    </svg>
+  );
+}
+
 function App() {
   const [activeSection, setActiveSection] = useState("Overview");
   const [documents, setDocuments] = useState([]);
@@ -278,7 +288,7 @@ function App() {
           <span className="topbar-separator" />
 
           <button className="brand-lockup" type="button" onClick={() => navigateTo("Overview")}>
-            <Cloud className="brand-cloud" size={39} strokeWidth={2.9} />
+            <CloudBrand />
             <span>Cloud Forge</span>
           </button>
         </div>
@@ -374,6 +384,9 @@ function App() {
 
       {activeSection === "Overview" && (
         <main className="landing-stage">
+          <div className="landing-azure-watermark" aria-hidden="true">
+            <AzureMark />
+          </div>
           <section className="landing-copy" aria-labelledby="landing-title">
             <div className="azure-badge">
               <AzureMark />

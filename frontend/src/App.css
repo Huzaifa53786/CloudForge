@@ -52,7 +52,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .site-topbar-glass {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(235, 245, 255, 0.76);
   border-color: rgba(255, 255, 255, 0.75);
 }
 
@@ -94,7 +94,7 @@ button { -webkit-tap-highlight-color: transparent; }
   font-weight: 750;
   letter-spacing: -0.75px;
 }
-.brand-cloud { color: #1766d5; fill: rgba(29, 110, 222, .12); }
+.brand-cloud { width: 39px; height: 34px; flex: 0 0 auto; }
 
 .profile-menu-anchor { position: relative; }
 .profile-trigger {
@@ -251,13 +251,44 @@ button { -webkit-tap-highlight-color: transparent; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background-color: #83a8d3;
-  background-image:
-    linear-gradient(180deg, rgba(21, 54, 96, .10) 0%, rgba(255,255,255,.02) 43%, rgba(22,54,95,.17) 100%),
-    url("https://images.unsplash.com/photo-1765892410262-33f4b542b92b?fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDE5fHx8ZW58MHx8fHx8&ixlib=rb-4.1.0&q=60&w=3000");
-  background-size: cover;
-  background-position: center 49%;
-  background-repeat: no-repeat;
+  background: #83a8d3;
+  isolation: isolate;
+}
+
+/* Cloud photograph by Aleksejs Bergmanis, Pexels 681391.
+   https://www.pexels.com/photo/sea-of-clouds-during-sunset-681391/ */
+.landing-stage::before,
+.landing-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.landing-stage::before {
+  background: url("./assets/cloudforge-sky.jpg") right top / 150% auto no-repeat;
+  transform: scaleX(-1);
+  filter: brightness(1.4) saturate(.72);
+}
+.landing-stage::after {
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(173, 207, 243, .23), transparent 62%),
+    linear-gradient(180deg, rgba(70, 145, 219, .55), rgba(158, 197, 238, .33) 32%, rgba(215, 233, 250, .22) 58%, rgba(111, 158, 211, .14));
+}
+.landing-azure-watermark {
+  position: absolute;
+  z-index: 1;
+  top: 20%;
+  right: -17%;
+  width: min(30vw, 460px);
+  pointer-events: none;
+  opacity: .09;
+}
+.landing-azure-watermark .azure-mark {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .landing-copy {
   position: relative;
@@ -297,13 +328,15 @@ button { -webkit-tap-highlight-color: transparent; }
 .landing-copy h1 strong {
   color: #1558d5;
   font-weight: 750;
-  letter-spacing: -4.8px;
+  font-size: 1.22em;
+  line-height: .92;
+  letter-spacing: -5px;
 }
 .landing-subtitle {
   margin: 22px 0 0;
   color: #142b50;
-  font-size: clamp(18px, 1.85vw, 27px);
-  font-weight: 550;
+  font-size: clamp(18px, 1.95vw, 30px);
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: -.5px;
 }
@@ -344,6 +377,16 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 17px 48px rgba(20,49,91,.16), inset 0 1px 0 rgba(255,255,255,.7);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  isolation: isolate;
+}
+.hero-composer-shell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12px 16px;
+  border-radius: 22px;
+  background: rgba(236, 246, 255, .36);
+  pointer-events: none;
 }
 .composer-upload {
   flex: 0 0 290px;
@@ -412,7 +455,7 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: transform .16s ease, background .16s ease;
 }
 .composer-send:hover:not(:disabled) { transform: translateY(-2px); background: #0f4fc8; }
-.composer-send:disabled { opacity: .68; cursor: not-allowed; }
+.composer-send:disabled { opacity: 1; cursor: not-allowed; }
 .landing-notice {
   position: absolute;
   z-index: 8;
@@ -611,6 +654,8 @@ button { -webkit-tap-highlight-color: transparent; }
   .azure-mark { width: 32px; height: 28px; flex-basis: 32px; }
   .landing-copy h1 { margin: 28px 0 12px; font-size: clamp(43px, 11vw, 60px); letter-spacing: -2.6px; }
   .landing-copy h1 strong { letter-spacing: -2.8px; }
+  .landing-stage::before { background-size: auto 100%; background-position: center top; }
+  .landing-azure-watermark { display: none; }
   .landing-subtitle { max-width: 330px; margin-top: 16px; font-size: 17px; }
   .landing-supporting { max-width: 300px; gap: 11px; margin-top: 16px; font-size: 11px; }
   .landing-supporting span { min-height: 37px; }
