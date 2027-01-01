@@ -1,0 +1,916 @@
+/*
+  CloudForge visual theme
+  Palette source: Color Hunt #713B4B, #A65F70, #DDAEAD, #F7EEE5
+  Imported after application/component styles so this file is the single
+  visual override layer. No React behavior or API configuration is changed.
+*/
+
+:root {
+  color-scheme: light;
+  --cf-primary: #713B4B;
+  --cf-secondary: #A65F70;
+  --cf-accent: #DDAEAD;
+  --cf-cream: #F7EEE5;
+
+  --cf-primary-deep: #5C2F3D;
+  --cf-primary-soft: #F1E2E3;
+  --cf-secondary-soft: #F5E8E7;
+  --cf-accent-soft: #F8EEEE;
+  --cf-surface: #FFFCF9;
+  --cf-surface-raised: #FFFFFF;
+  --cf-text: #432A33;
+  --cf-text-muted: #806D72;
+  --cf-border: #E8D4D2;
+  --cf-border-strong: #DDAEAD;
+  --cf-focus: rgba(166, 95, 112, 0.24);
+  --cf-shadow: 0 12px 32px rgba(87, 45, 59, 0.07);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--cf-cream);
+  color: var(--cf-text);
+}
+
+body {
+  background: var(--cf-cream);
+}
+
+button,
+input,
+select,
+textarea {
+  accent-color: var(--cf-secondary);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--cf-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--cf-accent);
+  color: var(--cf-primary-deep);
+}
+
+/* Application frame and navigation */
+.app-shell {
+  background: var(--cf-cream);
+  color: var(--cf-text);
+}
+
+.sidebar {
+  background: linear-gradient(180deg, var(--cf-primary) 0%, var(--cf-primary-deep) 100%);
+  color: var(--cf-cream);
+}
+
+.brand-icon {
+  background: var(--cf-cream);
+  color: var(--cf-primary);
+}
+
+.brand-name {
+  color: var(--cf-cream);
+}
+
+.brand-name span {
+  color: var(--cf-accent);
+}
+
+.brand-version {
+  color: var(--cf-cream);
+  border-color: rgba(247, 238, 229, 0.34);
+}
+
+.workspace-selector,
+.sidebar-help {
+  background: rgba(247, 238, 229, 0.09);
+  border: 1px solid rgba(247, 238, 229, 0.13);
+}
+
+.workspace-avatar,
+.profile-avatar,
+.topbar-avatar {
+  background: var(--cf-accent);
+  color: var(--cf-primary-deep);
+}
+
+.workspace-caption,
+.sidebar-label {
+  color: #E4C4C3;
+}
+
+.workspace-info strong {
+  color: var(--cf-cream);
+}
+
+.nav-item {
+  color: rgba(247, 238, 229, 0.82);
+}
+
+.nav-item:hover {
+  background: rgba(247, 238, 229, 0.12);
+  color: var(--cf-cream);
+}
+
+.nav-item.active {
+  background: var(--cf-accent);
+  color: var(--cf-primary-deep);
+}
+
+.nav-new {
+  background: var(--cf-cream);
+  color: var(--cf-primary);
+}
+
+.help-icon {
+  color: var(--cf-accent);
+}
+
+.sidebar-help p,
+.profile-info span {
+  color: #E3C7C8;
+}
+
+.profile {
+  border-top-color: rgba(247, 238, 229, 0.2);
+}
+
+/* Top navigation and page headings */
+.topbar {
+  background: var(--cf-surface);
+  border-bottom-color: var(--cf-border);
+}
+
+.breadcrumb {
+  color: var(--cf-text-muted);
+}
+
+.breadcrumb span {
+  color: var(--cf-accent);
+}
+
+.breadcrumb strong {
+  color: var(--cf-primary);
+}
+
+.search-box {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+  color: var(--cf-secondary);
+}
+
+.search-box input {
+  color: var(--cf-text);
+}
+
+.search-box kbd {
+  color: var(--cf-text-muted);
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.topbar-help {
+  color: var(--cf-secondary);
+}
+
+.content-container {
+  color: var(--cf-text);
+}
+
+.welcome-label {
+  color: var(--cf-secondary);
+}
+
+.page-heading h1 {
+  color: var(--cf-primary);
+}
+
+.page-heading h1 span {
+  color: var(--cf-secondary);
+}
+
+.page-heading p {
+  color: var(--cf-text-muted);
+}
+
+.outline-button {
+  background: var(--cf-surface);
+  border-color: var(--cf-border-strong);
+  color: var(--cf-primary);
+}
+
+.outline-button:hover {
+  background: var(--cf-secondary-soft);
+}
+
+/* Hero panel */
+.hero-banner {
+  background:
+    radial-gradient(circle at 83% 20%, rgba(221, 174, 173, 0.42) 0, transparent 29%),
+    linear-gradient(115deg, var(--cf-primary-deep), var(--cf-primary) 58%, var(--cf-secondary));
+  color: var(--cf-cream);
+}
+
+.hero-eyebrow {
+  color: #F0D4D1;
+}
+
+.hero-content h2 {
+  color: var(--cf-cream);
+}
+
+.hero-content h2 span {
+  color: var(--cf-accent);
+}
+
+.hero-content p {
+  color: #F2E2DE;
+}
+
+.hero-button {
+  background: var(--cf-cream);
+  color: var(--cf-primary);
+}
+
+.hero-button:hover {
+  background: #FFFFFF;
+}
+
+.hero-orbit {
+  border-color: rgba(247, 238, 229, 0.24);
+}
+
+.art-document {
+  background: linear-gradient(150deg, #FFFCF9, #F1DDDC);
+  color: var(--cf-primary);
+  border-color: var(--cf-accent);
+}
+
+.art-document span {
+  background: var(--cf-accent);
+}
+
+.art-sparkle {
+  color: var(--cf-cream);
+  background: var(--cf-secondary);
+  border-color: rgba(247, 238, 229, 0.35);
+}
+
+.art-tag {
+  color: #F0D4D1;
+}
+
+/* Dashboard cards, actions and upload */
+.section-heading h3 {
+  color: var(--cf-primary);
+}
+
+.section-heading p,
+.section-note {
+  color: var(--cf-text-muted);
+}
+
+.feature-card {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  box-shadow: 0 4px 16px rgba(87, 45, 59, 0.025);
+}
+
+.feature-card:hover {
+  border-color: var(--cf-secondary);
+  box-shadow: var(--cf-shadow);
+}
+
+.feature-icon.purple,
+.feature-icon.green,
+.feature-icon.orange {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.feature-card h4 {
+  color: var(--cf-primary);
+}
+
+.feature-card p {
+  color: var(--cf-text-muted);
+}
+
+.feature-arrow {
+  color: var(--cf-secondary);
+}
+
+.text-button,
+.browse-link {
+  color: var(--cf-secondary);
+}
+
+.text-button:hover,
+.browse-link:hover {
+  color: var(--cf-primary);
+}
+
+.upload-area {
+  background: var(--cf-surface);
+  border-color: var(--cf-accent);
+}
+
+.upload-area.dragging {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+}
+
+.upload-icon {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.upload-area h4 {
+  color: var(--cf-primary);
+}
+
+.upload-area p {
+  color: var(--cf-text-muted);
+}
+
+.file-support span {
+  border-color: var(--cf-border);
+  background: var(--cf-cream);
+  color: var(--cf-text-muted);
+}
+
+.file-support span:last-child {
+  background: transparent;
+  color: var(--cf-text-muted);
+}
+
+.document-list-heading {
+  color: var(--cf-text-muted);
+}
+
+.document-list,
+.progress-card,
+.steps-card {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.empty-documents {
+  color: var(--cf-secondary);
+}
+
+.empty-documents p {
+  color: var(--cf-primary);
+}
+
+.empty-documents span {
+  color: var(--cf-text-muted);
+}
+
+.document-row {
+  border-bottom-color: var(--cf-border);
+}
+
+.document-file-icon {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.document-file-icon.pdf {
+  background: var(--cf-accent-soft);
+  color: var(--cf-primary);
+}
+
+.document-file-icon.docx {
+  background: var(--cf-cream);
+  color: var(--cf-secondary);
+}
+
+.document-details strong {
+  color: var(--cf-primary);
+}
+
+.document-details span {
+  color: var(--cf-text-muted);
+}
+
+.progress-top {
+  color: var(--cf-text-muted);
+}
+
+.progress-icon {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.progress-card h3 {
+  color: var(--cf-primary);
+}
+
+.progress-card > p,
+.progress-stat span {
+  color: var(--cf-text-muted);
+}
+
+.progress-divider {
+  background: var(--cf-border);
+}
+
+.progress-stat strong {
+  color: var(--cf-primary);
+}
+
+.step-number {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.step-item strong {
+  color: var(--cf-primary);
+}
+
+.step-item p {
+  color: var(--cf-text-muted);
+}
+
+.step-connector {
+  background: var(--cf-border);
+}
+
+.privacy-note {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-border);
+  color: var(--cf-primary);
+}
+
+.footer {
+  color: var(--cf-text-muted);
+}
+
+/* Chat workspace */
+.chat-workspace {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  color: var(--cf-text);
+  box-shadow: 0 8px 24px rgba(87, 45, 59, 0.035);
+}
+
+.chat-header,
+.chat-controls,
+.chat-composer-footer {
+  border-color: var(--cf-border);
+}
+
+.chat-eyebrow,
+.grounded-label {
+  color: var(--cf-secondary);
+}
+
+.chat-header h2 {
+  color: var(--cf-primary);
+}
+
+.chat-header p,
+.chat-disclaimer,
+.chat-message-author,
+.chat-composer-footer > span {
+  color: var(--cf-text-muted);
+}
+
+.new-chat-button {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  color: var(--cf-primary);
+}
+
+.new-chat-button:hover {
+  background: var(--cf-secondary-soft);
+}
+
+.chat-controls {
+  background: var(--cf-cream);
+}
+
+.chat-controls label span {
+  color: var(--cf-text-muted);
+}
+
+.chat-controls select {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  color: var(--cf-text);
+}
+
+.chat-empty-icon,
+.chat-message-avatar {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.chat-empty h3 {
+  color: var(--cf-primary);
+}
+
+.chat-empty > p {
+  color: var(--cf-text-muted);
+}
+
+.chat-suggestions span {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+  color: var(--cf-primary);
+}
+
+.chat-message.user .chat-message-avatar {
+  background: var(--cf-accent-soft);
+  color: var(--cf-primary);
+}
+
+.chat-message-author {
+  color: var(--cf-text-muted);
+}
+
+.chat-bubble {
+  background: var(--cf-cream);
+  color: var(--cf-text);
+  border-color: var(--cf-border);
+}
+
+.chat-message.user .chat-bubble {
+  background: #F2E1E1;
+  border-color: var(--cf-accent);
+  color: var(--cf-primary-deep);
+}
+
+.chat-sources {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.chat-sources-heading,
+.source-information strong {
+  color: var(--cf-primary);
+}
+
+.chat-source-item {
+  border-top-color: var(--cf-border);
+}
+
+.source-reference {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.source-information span {
+  color: var(--cf-text-muted);
+}
+
+.chat-loading {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+}
+
+.chat-loading > span {
+  background: var(--cf-secondary);
+}
+
+.chat-loading p {
+  color: var(--cf-text-muted);
+}
+
+.chat-composer {
+  background: var(--cf-surface);
+  border-color: var(--cf-border-strong);
+}
+
+.chat-composer textarea {
+  background: var(--cf-surface);
+  color: var(--cf-text);
+}
+
+.chat-composer textarea::placeholder {
+  color: #9B8589;
+}
+
+.chat-composer-footer {
+  background: var(--cf-cream);
+  border-top-color: var(--cf-border);
+}
+
+.send-question-button {
+  background: var(--cf-primary);
+  color: var(--cf-cream);
+}
+
+.send-question-button:hover:not(:disabled) {
+  background: var(--cf-secondary);
+}
+
+/* Study tools */
+.study-tools {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  color: var(--cf-text);
+  box-shadow: 0 8px 24px rgba(87, 45, 59, 0.035);
+}
+
+.study-tools-eyebrow,
+.study-result-eyebrow,
+.study-subheading {
+  color: var(--cf-secondary);
+}
+
+.study-tools-heading h2,
+.study-generator-header h3,
+.study-result-header h3,
+.study-subheading h4,
+.summary-section h4,
+.mcq-question > h4 {
+  color: var(--cf-primary);
+}
+
+.study-tools-heading p,
+.study-generator-header p,
+.study-empty-state p,
+.study-loading-state p {
+  color: var(--cf-text-muted);
+}
+
+.study-tools-heading-icon,
+.study-tool-tab-icon,
+.study-empty-icon,
+.summary-point-icon {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.study-tool-tab {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.study-tool-tab:hover {
+  background: var(--cf-cream);
+  border-color: var(--cf-secondary);
+}
+
+.study-tool-tab.active {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+}
+
+.study-tool-tab-text strong,
+.study-generator-header h3,
+.study-result-header h3 {
+  color: var(--cf-primary);
+}
+
+.study-tool-tab-text span,
+.study-field-hint,
+.study-generation-note {
+  color: var(--cf-text-muted);
+}
+
+.study-generator {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+}
+
+.study-form-group label {
+  color: var(--cf-primary);
+}
+
+.study-select {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  color: var(--cf-text);
+}
+
+.study-select:focus {
+  border-color: var(--cf-secondary);
+  box-shadow: 0 0 0 3px var(--cf-focus);
+}
+
+.study-generate-button,
+.study-primary-button {
+  background: var(--cf-primary);
+  color: var(--cf-cream);
+}
+
+.study-generate-button:hover:not(:disabled),
+.study-primary-button:hover:not(:disabled) {
+  background: var(--cf-secondary);
+}
+
+.study-empty-state,
+.study-loading-state {
+  background: var(--cf-cream);
+  border-color: var(--cf-accent);
+}
+
+.study-empty-state h3,
+.study-loading-state strong {
+  color: var(--cf-primary);
+}
+
+.study-loading-state span {
+  color: var(--cf-text-muted);
+}
+
+.study-result {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.study-result-header {
+  border-bottom-color: var(--cf-border);
+}
+
+.study-result-header p,
+.study-result-count,
+.study-result-footer,
+.summary-overview > p,
+.summary-section > p,
+.summary-point-content > p,
+.flashcard-hint,
+.flashcard-progress-label,
+.quiz-stat span,
+.mcq-option,
+.mcq-explanation > p {
+  color: var(--cf-text-muted);
+}
+
+.study-result-count {
+  background: var(--cf-secondary-soft);
+  color: var(--cf-primary);
+}
+
+.summary-overview {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+}
+
+.summary-section,
+.summary-key-point,
+.study-result-footer,
+.mcq-question {
+  border-color: var(--cf-border);
+}
+
+.summary-key-point {
+  border-bottom-color: var(--cf-border);
+}
+
+.study-source-label {
+  color: var(--cf-text-muted);
+}
+
+.study-source-chip {
+  color: var(--cf-primary);
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-border);
+}
+
+.flashcard-progress-track {
+  background: var(--cf-secondary-soft);
+}
+
+.flashcard-progress-fill {
+  background: var(--cf-secondary);
+}
+
+.flashcard {
+  background: linear-gradient(145deg, #FFFCF9, var(--cf-cream));
+  border-color: var(--cf-accent);
+}
+
+.flashcard.flipped {
+  background: linear-gradient(145deg, #F7EAEA, #F1DDDC);
+  border-color: var(--cf-secondary);
+}
+
+.flashcard-type {
+  color: var(--cf-secondary);
+}
+
+.flashcard-content {
+  color: var(--cf-primary);
+}
+
+.flashcard.flipped .flashcard-content {
+  color: var(--cf-primary-deep);
+}
+
+.study-secondary-button {
+  background: var(--cf-surface);
+  color: var(--cf-primary);
+  border-color: var(--cf-border);
+}
+
+.study-secondary-button:hover:not(:disabled) {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+}
+
+.quiz-stat {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+}
+
+.quiz-stat strong {
+  color: var(--cf-primary);
+}
+
+.mcq-number {
+  color: var(--cf-secondary);
+}
+
+.mcq-option {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.mcq-option:hover:not(:disabled) {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+}
+
+.mcq-option.selected {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+  color: var(--cf-primary);
+}
+
+.mcq-option-letter {
+  background: var(--cf-cream);
+  color: var(--cf-primary);
+}
+
+.mcq-explanation {
+  background: var(--cf-cream);
+  border-color: var(--cf-border);
+}
+
+.mcq-explanation > strong {
+  color: var(--cf-primary);
+}
+
+.quiz-actions > span {
+  color: var(--cf-text-muted);
+}
+
+/* Audio controls */
+.audio-play-button,
+.audio-stop-button {
+  background: var(--cf-surface);
+  border-color: var(--cf-border);
+  color: var(--cf-primary);
+}
+
+.audio-play-button:hover,
+.audio-stop-button:hover {
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+}
+
+.audio-play-button.playing {
+  color: var(--cf-primary);
+  background: var(--cf-secondary-soft);
+  border-color: var(--cf-secondary);
+}
+
+.audio-spinner {
+  border-color: var(--cf-border);
+  border-top-color: var(--cf-secondary);
+}
+
+.audio-button-message {
+  color: var(--cf-text-muted);
+}
+
+/* Form and disabled states */
+input::placeholder,
+textarea::placeholder {
+  color: #9B8589;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
