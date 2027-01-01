@@ -1,6 +1,6 @@
 /*
   CloudForge visual theme
-  Palette source: Color Hunt #9FC2FF, #BCCFFF, #DCE3FF, #FFF7C0
+  Palette source: Color Hunt #9FC2FF, #BCCFFF, #DCE3FF, #FFFFFF
   Imported after application/component styles so this file is the single
   visual override layer. No React behavior or API configuration is changed.
 */
@@ -12,7 +12,7 @@
   --cf-palette-blue: #9FC2FF;
   --cf-palette-blue-soft: #BCCFFF;
   --cf-palette-lavender: #DCE3FF;
-  --cf-palette-butter: #FFF7C0;
+  --cf-palette-butter: #FFFFFF;
 
   /* Accessible semantic roles derived around the palette */
   --cf-primary: #30415B;
@@ -24,7 +24,7 @@
   --cf-primary-soft: #DCE3FF;
   --cf-secondary-soft: #EDF2FF;
   --cf-accent-soft: #F3F6FF;
-  --cf-surface: #FFFDF2;
+  --cf-surface: #FFFFFF;
   --cf-surface-raised: #FFFFFF;
   --cf-text: #2B3850;
   --cf-text-muted: #65728A;
@@ -91,13 +91,13 @@ textarea:focus-visible {
 
 .brand-version {
   color: var(--cf-cream);
-  border-color: rgba(255, 247, 192, 0.38);
+  border-color: rgba(255, 255, 255, 0.38);
 }
 
 .workspace-selector,
 .sidebar-help {
-  background: rgba(255, 247, 192, 0.09);
-  border: 1px solid rgba(255, 247, 192, 0.13);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.13);
 }
 
 .workspace-avatar,
@@ -117,11 +117,11 @@ textarea:focus-visible {
 }
 
 .nav-item {
-  color: rgba(255, 247, 192, 0.86);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .nav-item:hover {
-  background: rgba(255, 247, 192, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   color: var(--cf-cream);
 }
 
@@ -145,7 +145,7 @@ textarea:focus-visible {
 }
 
 .profile {
-  border-top-color: rgba(255, 247, 192, 0.20);
+  border-top-color: rgba(255, 255, 255, 0.20);
 }
 
 /* Top navigation and page headings */
@@ -250,11 +250,11 @@ textarea:focus-visible {
 }
 
 .hero-orbit {
-  border-color: rgba(255, 247, 192, 0.24);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .art-document {
-  background: linear-gradient(150deg, #FFFCF9, #E7EEFF);
+  background: linear-gradient(150deg, #FFFFFF, #E7EEFF);
   color: var(--cf-primary);
   border-color: var(--cf-accent);
 }
@@ -266,7 +266,7 @@ textarea:focus-visible {
 .art-sparkle {
   color: var(--cf-cream);
   background: var(--cf-secondary);
-  border-color: rgba(255, 247, 192, 0.35);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .art-tag {
@@ -793,7 +793,7 @@ textarea:focus-visible {
 }
 
 .flashcard {
-  background: linear-gradient(145deg, #FFFCF9, var(--cf-cream));
+  background: linear-gradient(145deg, #FFFFFF, var(--cf-cream));
   border-color: var(--cf-accent);
 }
 
@@ -955,8 +955,8 @@ button:disabled {
 
 .sidebar .workspace-selector,
 .sidebar .sidebar-help {
-  background: rgba(255, 247, 192, 0.09);
-  border-color: rgba(255, 247, 192, 0.16);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .notice {
