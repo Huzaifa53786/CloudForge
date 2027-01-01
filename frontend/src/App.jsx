@@ -1,1273 +1,563 @@
-
 import { useEffect, useRef, useState } from "react";
-
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BrainCircuit,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
-  CircleHelp,
+  Cloud,
+  CloudUpload,
   FileText,
-  FolderOpen,
   GraduationCap,
-  Headphones,
-  LayoutDashboard,
   Library,
+  Menu,
+  MessageSquare,
   MessageSquareText,
-  Plus,
+  Paperclip,
+  RefreshCw,
   Search,
+  Send,
   Settings,
-  ShieldCheck,
-  Sparkles,
-  UploadCloud,
   X,
-  Zap,
 } from "lucide-react";
 
 import ChatWorkspace from "./components/ChatWorkspace.jsx";
 import StudyTools from "./components/StudyTools.jsx";
-
 import "./App.css";
-
-// ==================================================
-// CONFIGURATION
-// ==================================================
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
 
-const allowedExtensions = ["pdf", "docx", "txt"];
-const maxFileSize = 15 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = ["pdf", "docx", "txt"];
+const MAX_FILE_SIZE = 15 * 1024 * 1024;
 
-
-// ==================================================
-// NAVIGATION
-// ==================================================
-
-const navItems = [
-  { label: "Overview", icon: LayoutDashboard },
+const NAV_ITEMS = [
+  { label: "Overview", icon: BookOpen },
   { label: "My Documents", icon: Library },
   { label: "Study Workspace", icon: MessageSquareText },
   { label: "Study Tools", icon: GraduationCap },
 ];
 
-
-// ==================================================
-// HELPER FUNCTIONS
-// ==================================================
-
-function formatFileSize(bytes) {
+function formatFileSize(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
-
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-
 function getApiError(payload) {
   const detail = payload?.detail;
-
-  if (typeof detail === "string") {
-    return detail;
-  }
-
+  if (typeof detail === "string") return detail;
   if (detail && typeof detail === "object") {
-    return (
-      detail.message ||
-      "The document may have been stored, but indexing failed."
-    );
+    return detail.message || "The document may have been stored, but indexing failed.";
   }
-
   return payload?.message || "The request failed.";
 }
 
-
-function getFileExtension(filename) {
+function getFileExtension(filename = "") {
   return filename.split(".").pop().toLowerCase();
 }
 
-
-// ==================================================
-// MAIN APPLICATION
-// ==================================================
+function AzureMark() {
+  return (
+    <svg className="azure-mark" viewBox="0 0 36 32" aria-hidden="true">
+      <path d="M14.3 2.3h10.1L11.7 29.7H1.6L14.3 2.3Z" fill="#1473E6" />
+      <path d="M23.3 2.3 34.4 29.7H13.1l5.2-8.7h5.2l-5.7-13.1 5.5-5.6Z" fill="#2463D8" />
+    </svg>
+  );
+}
 
 function App() {
-
-  // ==================================================
-  // STATE MANAGEMENT
-  // ==================================================
-
   const [activeSection, setActiveSection] = useState("Overview");
-
   const [documents, setDocuments] = useState([]);
-
   const [searchTerm, setSearchTerm] = useState("");
-
   const [notice, setNotice] = useState("");
-
   const [isDragging, setIsDragging] = useState(false);
-
   const [isUploading, setIsUploading] = useState(false);
-
   const [isLoadingDocuments, setIsLoadingDocuments] = useState(true);
-
-
-  // ==================================================
-  // REFERENCES
-  // ==================================================
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [draftQuestion, setDraftQuestion] = useState("");
+  const [pendingQuestion, setPendingQuestion] = useState("");
 
   const inputRef = useRef(null);
-
-  const documentsRef = useRef(null);
-
-  const chatRef = useRef(null);
-
-  const studyToolsRef = useRef(null);
-
-
-  // ==================================================
-  // LOAD DOCUMENTS FROM AZURE
-  // ==================================================
+  const profileRef = useRef(null);
 
   async function loadDocuments({ silent = false } = {}) {
-
     try {
-
-      const response = await fetch(
-        `${API_BASE_URL}/documents`
-      );
-
+      const response = await fetch(`${API_BASE_URL}/documents`);
       const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(getApiError(payload));
-      }
+      if (!response.ok) throw new Error(getApiError(payload));
 
       const loadedDocuments = (
         Array.isArray(payload.documents) ? payload.documents : []
       ).map((doc) => {
-
         const name = doc.filename || "Unknown document";
-
         return {
           id: doc.document_id,
           documentId: doc.document_id,
           name,
           extension: getFileExtension(name),
           size: doc.size_bytes || 0,
-
           uploadedAt: doc.last_modified
             ? new Date(doc.last_modified).toLocaleDateString()
             : "Recently uploaded",
         };
-
       });
 
       setDocuments(loadedDocuments);
-
       return true;
-
     } catch (error) {
-
       console.error("Document loading error:", error);
-
-      if (!silent) {
-        setNotice(
-          `Unable to load documents: ${error.message}`
-        );
-      }
-
+      if (!silent) setNotice(`Unable to load documents: ${error.message}`);
       return false;
-
     } finally {
-
       setIsLoadingDocuments(false);
-
     }
   }
-
-
-  // ==================================================
-  // INITIAL DOCUMENT LOADING
-  // ==================================================
 
   useEffect(() => {
     void loadDocuments();
   }, []);
 
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        setIsProfileOpen(false);
+      }
+    }
 
-  // ==================================================
-  // DOCUMENT UPLOAD
-  // ==================================================
+    function handlePointerDown(event) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
 
   async function handleFiles(fileList) {
-
     if (isUploading) return;
 
     const files = Array.from(fileList || []);
-
     if (files.length === 0) return;
 
     const validFiles = [];
-
     const rejectedFiles = [];
 
-    // Browser-side validation.
     for (const file of files) {
-
       const extension = getFileExtension(file.name);
-
-      if (!allowedExtensions.includes(extension)) {
-        rejectedFiles.push(
-          `${file.name}: unsupported format`
-        );
-        continue;
+      if (!ALLOWED_EXTENSIONS.includes(extension)) {
+        rejectedFiles.push(`${file.name}: unsupported format`);
+      } else if (file.size > MAX_FILE_SIZE) {
+        rejectedFiles.push(`${file.name}: exceeds 15 MB`);
+      } else if (file.size === 0) {
+        rejectedFiles.push(`${file.name}: file is empty`);
+      } else {
+        validFiles.push(file);
       }
-
-      if (file.size > maxFileSize) {
-        rejectedFiles.push(
-          `${file.name}: exceeds 15 MB`
-        );
-        continue;
-      }
-
-      if (file.size === 0) {
-        rejectedFiles.push(
-          `${file.name}: file is empty`
-        );
-        continue;
-      }
-
-      validFiles.push(file);
     }
 
     if (validFiles.length === 0) {
-
-      setNotice(
-        rejectedFiles.join("; ") || "No valid files selected."
-      );
-
-      if (inputRef.current) {
-        inputRef.current.value = "";
-      }
-
+      setNotice(rejectedFiles.join("; ") || "No valid files selected.");
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
     setIsUploading(true);
-
-    setNotice(
-      `Uploading ${validFiles.length} document(s)...`
-    );
+    setNotice(`Uploading ${validFiles.length} document(s)...`);
 
     let uploadedCount = 0;
-
     const failedFiles = [];
 
     try {
-
-      // Upload sequentially to control backend workload.
       for (const file of validFiles) {
-
         try {
-
           const formData = new FormData();
-
           formData.append("file", file, file.name);
 
-          const response = await fetch(
-            `${API_BASE_URL}/documents/upload`,
-            {
-              method: "POST",
-              body: formData,
-            }
-          );
-
+          const response = await fetch(`${API_BASE_URL}/documents/upload`, {
+            method: "POST",
+            body: formData,
+          });
           const payload = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            throw new Error(getApiError(payload));
-          }
+          if (!response.ok) throw new Error(getApiError(payload));
 
           uploadedCount += 1;
-
-          console.info(
-            `CloudForge uploaded successfully: ${file.name}`,
-            payload
-          );
-
+          console.info(`CloudForge uploaded successfully: ${file.name}`, payload);
         } catch (error) {
-
-          console.error(
-            `Upload failed for ${file.name}:`,
-            error
-          );
-
-          failedFiles.push(
-            `${file.name}: ${error.message}`
-          );
-
+          console.error(`Upload failed for ${file.name}:`, error);
+          failedFiles.push(`${file.name}: ${error.message}`);
         }
       }
 
-      // Refresh the library from Azure.
-      const refreshed = await loadDocuments({
-        silent: true,
-      });
-
-      // Prepare notifications.
+      const refreshed = await loadDocuments({ silent: true });
       const messages = [];
 
       if (uploadedCount > 0) {
-        messages.push(
-          `${uploadedCount} document(s) uploaded, extracted and indexed successfully.`
-        );
+        messages.push(`${uploadedCount} document(s) uploaded, extracted and indexed successfully.`);
       }
-
-      if (failedFiles.length > 0) {
-        messages.push(
-          `Upload failures: ${failedFiles.join("; ")}`
-        );
-      }
-
-      if (rejectedFiles.length > 0) {
-        messages.push(
-          `Rejected files: ${rejectedFiles.join("; ")}`
-        );
-      }
-
+      if (failedFiles.length > 0) messages.push(`Upload failures: ${failedFiles.join("; ")}`);
+      if (rejectedFiles.length > 0) messages.push(`Rejected files: ${rejectedFiles.join("; ")}`);
       if (!refreshed && uploadedCount > 0) {
-        messages.push(
-          "The documents were uploaded, but the library could not be refreshed."
-        );
+        messages.push("The documents were uploaded, but the library could not be refreshed.");
       }
 
-      setNotice(
-        messages.join(" ") || "Upload process completed."
-      );
-
+      setNotice(messages.join(" ") || "Upload process completed.");
     } catch (error) {
-
       console.error("CloudForge upload error:", error);
-
-      setNotice(
-        `Upload failed: ${error.message}`
-      );
-
+      setNotice(`Upload failed: ${error.message}`);
     } finally {
-
       setIsUploading(false);
-
-      if (inputRef.current) {
-        inputRef.current.value = "";
-      }
-
+      if (inputRef.current) inputRef.current.value = "";
     }
   }
 
+  function openFilePicker() {
+    if (!isUploading) inputRef.current?.click();
+  }
 
-  // ==================================================
-  // NAVIGATION
-  // ==================================================
-
-  function handleNavigation(label) {
-
+  function navigateTo(label) {
     setActiveSection(label);
-
     setNotice("");
-
-    if (label === "My Documents") {
-
-      documentsRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-
-    } else if (label === "Study Workspace") {
-
-      chatRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-
-    } else if (label === "Study Tools") {
-
-      studyToolsRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-
-    }
+    setIsMenuOpen(false);
+    setIsProfileOpen(false);
   }
 
+  function handleHeroSubmit(event) {
+    event.preventDefault();
+    const question = draftQuestion.trim();
+    if (!question) return;
 
-  // ==================================================
-  // DOCUMENT SEARCH
-  // ==================================================
+    if (documents.length === 0) {
+      setNotice("Upload a document before asking a document-grounded question.");
+      return;
+    }
+
+    setPendingQuestion(question);
+    setDraftQuestion("");
+    setActiveSection("Study Workspace");
+    setNotice("");
+  }
 
   const filteredDocuments = documents.filter((doc) =>
     doc.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-
-  // ==================================================
-  // RENDER APPLICATION
-  // ==================================================
-
   return (
+    <div className="cloudforge-app">
+      <input
+        ref={inputRef}
+        className="visually-hidden-file-input"
+        type="file"
+        accept=".pdf,.docx,.txt"
+        multiple
+        disabled={isUploading}
+        onChange={(event) => void handleFiles(event.target.files)}
+        tabIndex={-1}
+        aria-hidden="true"
+      />
 
-    <div className="app-shell">
+      <header className={`site-topbar ${activeSection === "Overview" ? "site-topbar-glass" : ""}`}>
+        <div className="topbar-leading">
+          <button
+            className="menu-trigger"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen(true)}
+          >
+            <Menu size={27} strokeWidth={1.8} />
+          </button>
 
-      {/* =========================================
-          LEFT SIDEBAR
-      ========================================= */}
+          <span className="topbar-separator" />
 
-      <aside className="sidebar">
-
-        <div className="brand">
-
-          <div className="brand-icon">
-            <Sparkles size={21} />
-          </div>
-
-          <span className="brand-name">
-            Cloud<span>Forge</span>
-          </span>
-
-          <span className="brand-version">AI</span>
-
+          <button className="brand-lockup" type="button" onClick={() => navigateTo("Overview")}>
+            <Cloud className="brand-cloud" size={39} strokeWidth={2.9} />
+            <span>Cloud Forge</span>
+          </button>
         </div>
 
-        <div className="workspace-selector">
+        <div className="profile-menu-anchor" ref={profileRef}>
+          <button
+            className="profile-trigger"
+            type="button"
+            aria-label="Open profile menu"
+            aria-expanded={isProfileOpen}
+            onClick={() => setIsProfileOpen((open) => !open)}
+          >
+            <span className="profile-initials">IR</span>
+            <ChevronDown size={19} strokeWidth={1.8} />
+          </button>
 
-          <div className="workspace-avatar">C</div>
-
-          <div className="workspace-info">
-
-            <span className="workspace-caption">
-              WORKSPACE
-            </span>
-
-            <strong>My Learning Space</strong>
-
-          </div>
-
-          <ChevronDown size={16} />
-
-        </div>
-
-        <div className="sidebar-label">
-          MENU
-        </div>
-
-        <nav className="sidebar-nav">
-
-          {navItems.map(({ label, icon: Icon }) => (
-
-            <button
-              key={label}
-              className={`nav-item ${
-                activeSection === label ? "active" : ""
-              }`}
-              onClick={() => handleNavigation(label)}
-              aria-current={
-                activeSection === label ? "page" : undefined
-              }
-            >
-
-              <Icon size={19} strokeWidth={1.8} />
-
-              <span>{label}</span>
-
-              {label === "Study Tools" && (
-                <span className="nav-new">NEW</span>
-              )}
-
-            </button>
-
-          ))}
-
-        </nav>
-
-        <div className="sidebar-label secondary-label">
-          PREFERENCES
-        </div>
-
-        <button
-          className="nav-item"
-          onClick={() =>
-            setNotice(
-              "Settings will be configured in a later stage."
-            )
-          }
-        >
-
-          <Settings size={19} strokeWidth={1.8} />
-
-          <span>Settings</span>
-
-        </button>
-
-        <div className="sidebar-spacer" />
-
-        <div className="sidebar-help">
-
-          <div className="help-icon">
-            <CircleHelp size={20} />
-          </div>
-
-          <div>
-            <strong>Need help?</strong>
-            <p>Your learning journey starts here.</p>
-          </div>
-
-        </div>
-
-        <div className="profile">
-
-          <div className="profile-avatar">
-            H
-          </div>
-
-          <div className="profile-info">
-            <strong>Student Account</strong>
-            <span>Personal workspace</span>
-          </div>
-
-          <Settings size={17} />
-
-        </div>
-
-      </aside>
-
-
-      {/* =========================================
-          MAIN CONTENT
-      ========================================= */}
-
-      <main className="main-area">
-
-        {/* TOPBAR */}
-
-        <header className="topbar">
-
-          <div className="breadcrumb">
-            Workspace <span>/</span>{" "}
-            <strong>{activeSection}</strong>
-          </div>
-
-          <div className="topbar-actions">
-
-            <label className="search-box">
-
-              <Search size={18} />
-
-              <input
-                type="search"
-                placeholder="Search documents..."
-                value={searchTerm}
-                onChange={(event) =>
-                  setSearchTerm(event.target.value)
-                }
-              />
-
-              <kbd>⌘ K</kbd>
-
-            </label>
-
-            <button
-              className="topbar-help"
-              title="Help"
-              onClick={() =>
-                setNotice(
-                  "Help documentation will be added later."
-                )
-              }
-            >
-              <CircleHelp size={19} />
-            </button>
-
-            <div className="topbar-avatar">
-              H
-            </div>
-
-          </div>
-
-        </header>
-
-
-        {/* PAGE BODY */}
-
-        <div className="content-container">
-
-          {/* =====================================
-              PAGE INTRODUCTION
-          ===================================== */}
-
-          <section className="page-heading">
-
-            <div>
-
-              <div className="welcome-label">
-
-                <span className="online-dot" />
-
-                YOUR PERSONAL LEARNING SPACE
-
+          {isProfileOpen && (
+            <div className="profile-popover">
+              <div className="profile-popover-heading">
+                <span className="profile-initials">IR</span>
+                <div>
+                  <strong>Student Account</strong>
+                  <span>Personal workspace</span>
+                </div>
               </div>
-
-              <h1>
-                Good morning, Student <span>✦</span>
-              </h1>
-
-              <p>
-                Your knowledge, your documents, your own AI
-                study companion.
-              </p>
-
-            </div>
-
-            <button
-              className="outline-button"
-              disabled={isUploading}
-              onClick={() => inputRef.current?.click()}
-            >
-
-              <Plus size={17} />
-
-              {isUploading ? "Uploading..." : "Add document"}
-
-            </button>
-
-          </section>
-
-
-          {/* =====================================
-              HERO BANNER
-          ===================================== */}
-
-          <section className="hero-banner">
-
-            <div className="hero-content">
-
-              <div className="hero-eyebrow">
-
-                <Sparkles size={15} />
-
-                LEARN SMARTER WITH CLOUDFORGE
-
-              </div>
-
-              <h2>
-                Turn your documents
-                <br />
-                into <span>understanding.</span>
-              </h2>
-
-              <p>
-                Upload your study material, ask questions,
-                create study resources and listen to what matters.
-              </p>
-
-              <button
-                className="hero-button"
-                disabled={isUploading}
-                onClick={() => inputRef.current?.click()}
-              >
-
-                <UploadCloud size={18} />
-
-                Upload your first document
-
-                <ArrowRight size={17} />
-
+              <button type="button" onClick={() => { setIsProfileOpen(false); setNotice("Settings will be configured in a later stage."); }}>
+                <Settings size={16} />
+                Settings
               </button>
+            </div>
+          )}
+        </div>
+      </header>
 
+      {isMenuOpen && (
+        <>
+          <button
+            className="drawer-backdrop"
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setIsMenuOpen(false)}
+          />
+          <aside className="navigation-drawer" aria-label="Main navigation">
+            <div className="drawer-heading">
+              <div className="drawer-brand">
+                <Cloud size={30} strokeWidth={2.8} />
+                <strong>Cloud Forge</strong>
+              </div>
+              <button type="button" className="drawer-close" aria-label="Close menu" onClick={() => setIsMenuOpen(false)}>
+                <X size={20} />
+              </button>
             </div>
 
-            <div className="hero-art" aria-hidden="true">
-
-              <div className="hero-orbit orbit-one" />
-
-              <div className="hero-orbit orbit-two" />
-
-              <div className="art-document">
-
-                <FileText size={45} strokeWidth={1.3} />
-
-                <span />
-                <span />
-                <span />
-
+            <div className="drawer-workspace">
+              <span className="drawer-workspace-icon">C</span>
+              <div>
+                <small>WORKSPACE</small>
+                <strong>My Learning Space</strong>
               </div>
-
-              <div className="art-sparkle sparkle-one">
-                <Sparkles size={24} />
-              </div>
-
-              <div className="art-sparkle sparkle-two">
-                <BrainCircuit size={30} />
-              </div>
-
-              <div className="art-tag">
-                AI POWERED LEARNING
-              </div>
-
             </div>
 
+            <span className="drawer-section-label">MENU</span>
+            <nav className="drawer-navigation">
+              {NAV_ITEMS.map(({ label, icon: Icon }) => (
+                <button
+                  type="button"
+                  key={label}
+                  className={`drawer-nav-item ${activeSection === label ? "is-active" : ""}`}
+                  onClick={() => navigateTo(label)}
+                >
+                  <Icon size={19} strokeWidth={1.9} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="drawer-bottom">
+              <button type="button" className="drawer-nav-item" onClick={() => { setNotice("Settings will be configured in a later stage."); setIsMenuOpen(false); }}>
+                <Settings size={19} />
+                <span>Settings</span>
+              </button>
+              <div className="drawer-account">
+                <span className="profile-initials">IR</span>
+                <div>
+                  <strong>Student Account</strong>
+                  <small>Personal workspace</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </>
+      )}
+
+      {activeSection === "Overview" && (
+        <main className="landing-stage">
+          <section className="landing-copy" aria-labelledby="landing-title">
+            <div className="azure-badge">
+              <AzureMark />
+              <span>Powered by Microsoft Azure</span>
+            </div>
+
+            <h1 id="landing-title">
+              <span>Welcome to</span>
+              <strong>Cloud Forge</strong>
+            </h1>
+
+            <p className="landing-subtitle">Your intelligent document learning companion.</p>
+
+            <p className="landing-supporting">
+              <span aria-hidden="true" />
+              Upload, learn, and explore — powered by the cloud.
+            </p>
           </section>
 
+          <form className="hero-composer-shell" onSubmit={handleHeroSubmit}>
+            <button
+              className="composer-upload"
+              type="button"
+              onClick={openFilePicker}
+              disabled={isUploading}
+            >
+              <CloudUpload size={34} strokeWidth={1.75} />
+              <span className="composer-upload-copy">
+                <strong>{isUploading ? "Uploading..." : "Upload Document"}</strong>
+                <small>PDF, DOCX, TXT, etc.</small>
+              </span>
+            </button>
 
-          {/* =====================================
-              STATUS NOTICE
-          ===================================== */}
+            <span className="composer-divider" />
+
+            <MessageSquare className="composer-message-icon" size={31} strokeWidth={1.75} />
+
+            <input
+              className="hero-question-input"
+              type="text"
+              value={draftQuestion}
+              onChange={(event) => setDraftQuestion(event.target.value)}
+              placeholder="Ask anything about your document..."
+              aria-label="Ask anything about your document"
+            />
+
+            <button
+              className="composer-attach"
+              type="button"
+              aria-label="Attach a document"
+              title="Attach a document"
+              onClick={openFilePicker}
+              disabled={isUploading}
+            >
+              <Paperclip size={23} strokeWidth={1.8} />
+            </button>
+
+            <button
+              className="composer-send"
+              type="submit"
+              aria-label="Send question"
+              disabled={!draftQuestion.trim() || isUploading}
+            >
+              <Send size={24} strokeWidth={1.9} />
+            </button>
+          </form>
 
           {notice && (
-
-            <div
-              className="notice"
-              role="status"
-              aria-live="polite"
-            >
-
-              <CheckCircle2 size={18} />
-
+            <div className="landing-notice" role="status" aria-live="polite">
               <span>{notice}</span>
-
-              <button
-                onClick={() => setNotice("")}
-                title="Dismiss"
-                aria-label="Dismiss notification"
-              >
+              <button type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}>
                 <X size={16} />
               </button>
-
             </div>
-
           )}
+        </main>
+      )}
 
-
-          {/* =====================================
-              FEATURE CARDS
-          ===================================== */}
-
-          <section className="feature-section">
-
-            <div className="section-heading">
-
-              <div>
-                <h3>Explore your workspace</h3>
-                <p>Everything you need to study effectively.</p>
-              </div>
-
-              <span className="section-note">
-                YOUR STUDY TOOLS
-              </span>
-
-            </div>
-
-            <div className="feature-grid">
-
-              {/* CHAT FEATURE */}
-
-              <button
-                className="feature-card"
-                onClick={() =>
-                  handleNavigation("Study Workspace")
-                }
-              >
-
-                <div className="feature-icon purple">
-                  <MessageSquareText size={21} />
-                </div>
-
-                <div>
-                  <h4>Ask your documents</h4>
-                  <p>
-                    Get answers grounded in your study material.
-                  </p>
-                </div>
-
-                <ArrowUpRight
-                  className="feature-arrow"
-                  size={18}
-                />
-
-              </button>
-
-
-              {/* STUDY TOOLS FEATURE */}
-
-              <button
-                className="feature-card"
-                onClick={() =>
-                  handleNavigation("Study Tools")
-                }
-              >
-
-                <div className="feature-icon green">
-                  <BrainCircuit size={22} />
-                </div>
-
-                <div>
-                  <h4>Study materials</h4>
-                  <p>
-                    Create summaries, flashcards and practice questions.
-                  </p>
-                </div>
-
-                <ArrowUpRight
-                  className="feature-arrow"
-                  size={18}
-                />
-
-              </button>
-
-
-              {/* AUDIO FEATURE */}
-
-              <button
-                className="feature-card"
-                onClick={() =>
-                  setNotice(
-                    "Text-to-speech will be implemented in a later stage."
-                  )
-                }
-              >
-
-                <div className="feature-icon orange">
-                  <Headphones size={21} />
-                </div>
-
-                <div>
-                  <h4>Listen and learn</h4>
-                  <p>
-                    Listen to answers and study notes instead of reading.
-                  </p>
-                </div>
-
-                <ArrowUpRight
-                  className="feature-arrow"
-                  size={18}
-                />
-
-              </button>
-
-            </div>
-
-          </section>
-
-
-          {/* =====================================
-              DOCUMENTS AND UPLOAD
-          ===================================== */}
-
-          <div className="dashboard-grid">
-
-            <section
-              className="documents-section"
-              ref={documentsRef}
-            >
-
-              <div className="section-heading">
-
-                <div>
-
-                  <h3>Your documents</h3>
-
-                  <p>
-
-                    {isLoadingDocuments
-                      ? "Loading your document library..."
-                      : documents.length === 0
-                        ? "Your study library starts here."
-                        : `${documents.length} document(s) stored in Azure.`}
-
-                  </p>
-
-                </div>
-
-                <button
-                  className="text-button"
-                  onClick={() => void loadDocuments()}
-                  disabled={isLoadingDocuments || isUploading}
-                >
-
-                  Refresh library
-
-                  <ArrowRight size={15} />
-
+      {activeSection !== "Overview" && (
+        <main className="workspace-page">
+          <div className="workspace-page-inner">
+            {notice && (
+              <div className="workspace-notice" role="status" aria-live="polite">
+                <CheckCircle2 size={18} />
+                <span>{notice}</span>
+                <button type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}>
+                  <X size={16} />
                 </button>
-
               </div>
+            )}
 
-
-              {/* UPLOAD AREA */}
-
-              <div
-                className={`upload-area ${
-                  isDragging ? "dragging" : ""
-                }`}
-
-                onDragOver={(event) => {
-
-                  event.preventDefault();
-
-                  if (!isUploading) {
-                    setIsDragging(true);
-                  }
-
-                }}
-
-                onDragLeave={() => setIsDragging(false)}
-
-                onDrop={(event) => {
-
-                  event.preventDefault();
-
-                  setIsDragging(false);
-
-                  if (!isUploading) {
-                    void handleFiles(event.dataTransfer.files);
-                  }
-
-                }}
-              >
-
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept=".pdf,.docx,.txt"
-                  multiple
-                  hidden
-                  disabled={isUploading}
-                  onChange={(event) =>
-                    void handleFiles(event.target.files)
-                  }
-                />
-
-                <div className="upload-icon">
-                  <UploadCloud size={25} />
+            {activeSection === "My Documents" && (
+              <section className="documents-view">
+                <div className="workspace-page-heading">
+                  <div>
+                    <span className="workspace-eyebrow">YOUR LIBRARY</span>
+                    <h1>My Documents</h1>
+                    <p>Documents uploaded to your CloudForge workspace.</p>
+                  </div>
+                  <button className="primary-action" type="button" onClick={openFilePicker} disabled={isUploading}>
+                    <CloudUpload size={18} />
+                    {isUploading ? "Uploading..." : "Upload document"}
+                  </button>
                 </div>
 
-                <h4>
-
-                  {isUploading
-                    ? "Processing your documents..."
-                    : "Drop your documents here"}
-
-                </h4>
-
-                <p>
-
-                  {isUploading ? (
-
-                    "Uploading, extracting and indexing through CloudForge."
-
-                  ) : (
-
-                    <>
-                      or{" "}
-
-                      <button
-                        className="browse-link"
-                        onClick={() =>
-                          inputRef.current?.click()
-                        }
-                      >
-                        browse files
-                      </button>
-
-                      {" "}from your computer
-                    </>
-
-                  )}
-
-                </p>
-
-                <div className="file-support">
-
-                  <span>PDF</span>
-                  <span>DOCX</span>
-                  <span>TXT</span>
-                  <span>MAX 15 MB / FILE</span>
-
+                <div
+                  className={`document-dropzone ${isDragging ? "is-dragging" : ""}`}
+                  onDragOver={(event) => { event.preventDefault(); if (!isUploading) setIsDragging(true); }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setIsDragging(false);
+                    if (!isUploading) void handleFiles(event.dataTransfer.files);
+                  }}
+                >
+                  <CloudUpload size={31} />
+                  <strong>{isUploading ? "Processing your documents..." : "Drop documents here"}</strong>
+                  <span>or <button type="button" onClick={openFilePicker}>browse files</button> from your computer</span>
+                  <small>PDF · DOCX · TXT · MAX 15 MB / FILE</small>
                 </div>
 
-              </div>
-
-
-              {/* DOCUMENT LIST HEADING */}
-
-              <div className="document-list-heading">
-
-                <span>RECENTLY UPLOADED</span>
-
-                <span>{documents.length} FILES</span>
-
-              </div>
-
-
-              {/* DOCUMENT LIST */}
-
-              <div className="document-list">
-
-                {isLoadingDocuments ? (
-
-                  <div className="empty-documents">
-
-                    <FolderOpen size={29} />
-
-                    <p>Loading your documents...</p>
-
-                    <span>
-                      Connecting to CloudForge API.
-                    </span>
-
-                  </div>
-
-                ) : filteredDocuments.length === 0 ? (
-
-                  <div className="empty-documents">
-
-                    <FolderOpen size={29} />
-
-                    <p>
-
-                      {documents.length === 0
-                        ? "No documents uploaded yet."
-                        : "No matching documents found."}
-
-                    </p>
-
-                    <span>
-
-                      {documents.length === 0
-                        ? "Upload a document to get started."
-                        : "Try another search term."}
-
-                    </span>
-
-                  </div>
-
-                ) : (
-
-                  filteredDocuments.map((doc) => (
-
-                    <div
-                      className="document-row"
-                      key={doc.id}
-                    >
-
-                      <div
-                        className={`document-file-icon ${doc.extension}`}
-                      >
-                        <FileText size={21} />
-                      </div>
-
-                      <div className="document-details">
-
-                        <strong>{doc.name}</strong>
-
-                        <span>
-                          {doc.extension.toUpperCase()} ·{" "}
-                          {formatFileSize(doc.size)} ·{" "}
-                          {doc.uploadedAt}
-                        </span>
-
-                      </div>
-
-                      <span className="local-status">
-                        Stored in Azure
+                <div className="document-list-card">
+                  <div className="document-list-toolbar">
+                    <div>
+                      <strong>Uploaded documents</strong>
+                      <span>
+                        {isLoadingDocuments ? "Loading library..." : `${documents.length} file(s)`}
                       </span>
-
                     </div>
-
-                  ))
-
-                )}
-
-              </div>
-
-            </section>
-
-
-            {/* =================================
-                RIGHT INFORMATION PANEL
-            ================================= */}
-
-            <aside className="right-panel">
-
-              <section className="progress-card">
-
-                <div className="progress-top">
-
-                  <div className="progress-icon">
-                    <Zap size={19} />
+                    <div className="document-toolbar-actions">
+                      <label className="document-search">
+                        <Search size={16} />
+                        <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search documents" />
+                      </label>
+                      <button type="button" className="icon-action" onClick={() => void loadDocuments()} disabled={isLoadingDocuments || isUploading} aria-label="Refresh document library">
+                        <RefreshCw size={17} />
+                      </button>
+                    </div>
                   </div>
 
-                  <span>YOUR WORKSPACE</span>
-
+                  {isLoadingDocuments ? (
+                    <div className="documents-empty">Loading your documents...</div>
+                  ) : filteredDocuments.length === 0 ? (
+                    <div className="documents-empty">
+                      <FileText size={30} />
+                      <strong>{documents.length === 0 ? "No documents uploaded yet" : "No matching documents"}</strong>
+                      <span>{documents.length === 0 ? "Upload a document to get started." : "Try another search term."}</span>
+                    </div>
+                  ) : (
+                    <div className="document-rows">
+                      {filteredDocuments.map((doc) => (
+                        <div className="document-row" key={doc.id}>
+                          <span className={`document-file-type ${doc.extension}`}><FileText size={21} /></span>
+                          <div className="document-row-copy">
+                            <strong>{doc.name}</strong>
+                            <span>{doc.extension.toUpperCase()} · {formatFileSize(doc.size)} · {doc.uploadedAt}</span>
+                          </div>
+                          <span className="document-storage-status">Stored in Azure</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-
-                <h3>Built for focused learning.</h3>
-
-                <p>
-                  Keep your study material organized and turn
-                  it into meaningful learning resources.
-                </p>
-
-                <div className="progress-divider" />
-
-                <div className="progress-stat">
-
-                  <span>Uploaded documents</span>
-
-                  <strong>{documents.length}</strong>
-
-                </div>
-
-                <div className="progress-stat">
-
-                  <span>Supported formats</span>
-
-                  <strong>03</strong>
-
-                </div>
-
               </section>
+            )}
 
-
-              {/* HOW IT WORKS */}
-
-              <section className="steps-card">
-
-                <div className="section-heading compact">
-                  <h3>How it works</h3>
-                </div>
-
-                <div className="step-item">
-
-                  <div className="step-number">01</div>
-
-                  <div>
-                    <strong>Upload your material</strong>
-
-                    <p>
-                      Add PDFs, Word documents or text files.
-                    </p>
-                  </div>
-
-                </div>
-
-                <div className="step-connector" />
-
-                <div className="step-item">
-
-                  <div className="step-number">02</div>
-
-                  <div>
-                    <strong>Ask and explore</strong>
-
-                    <p>
-                      Find answers from your own documents.
-                    </p>
-                  </div>
-
-                </div>
-
-                <div className="step-connector" />
-
-                <div className="step-item">
-
-                  <div className="step-number">03</div>
-
-                  <div>
-                    <strong>Study your way</strong>
-
-                    <p>
-                      Generate resources and listen to answers.
-                    </p>
-                  </div>
-
-                </div>
-
+            {activeSection === "Study Workspace" && (
+              <section className="chat-view">
+                <ChatWorkspace
+                  documents={documents}
+                  pendingQuestion={pendingQuestion}
+                  onPendingQuestionHandled={() => setPendingQuestion("")}
+                />
               </section>
+            )}
 
-
-              {/* PRIVACY */}
-
-              <div className="privacy-note">
-
-                <ShieldCheck size={18} />
-
-                <span>
-                  Documents are stored in private Azure containers.
-                  This local demo has no user accounts.
-                </span>
-
-              </div>
-
-            </aside>
-
+            {activeSection === "Study Tools" && (
+              <section className="study-tools-view">
+                <StudyTools documents={documents} />
+              </section>
+            )}
           </div>
-
-
-          {/* =====================================
-              AI CHAT WORKSPACE
-          ===================================== */}
-
-          <section
-            ref={chatRef}
-            className="chat-section"
-          >
-
-            <ChatWorkspace
-              documents={documents}
-            />
-
-          </section>
-
-
-          {/* =====================================
-              STUDY TOOLS WORKSPACE
-          ===================================== */}
-
-          <section
-            ref={studyToolsRef}
-            className="study-tools-section"
-          >
-
-            <StudyTools
-              documents={documents}
-            />
-
-          </section>
-
-
-          {/* =====================================
-              FOOTER
-          ===================================== */}
-
-          <footer className="footer">
-
-            <span>© 2027 CloudForge</span>
-
-            <span>AI-powered document learning</span>
-
-          </footer>
-
-        </div>
-
-      </main>
-
+        </main>
+      )}
     </div>
-
   );
 }
 
