@@ -28,7 +28,7 @@ function getApiError(payload) {
   return payload?.message || "Something went wrong.";
 }
 
-function ChatWorkspace({ documents = [], pendingQuestion = '', onPendingQuestionHandled }) {
+function ChatWorkspace({ documents = [], pendingQuestion = null, onPendingQuestionHandled }) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
   const [conversationId, setConversationId] = useState(null);
@@ -151,11 +151,15 @@ function ChatWorkspace({ documents = [], pendingQuestion = '', onPendingQuestion
 
   // Accept a question sent from the landing-page composer and use the same
   // document-grounded API path as the regular chat composer.
+  const handledPendingQuestionRef = useRef(null);
+
   useEffect(() => {
-    if (!pendingQuestion) return;
+    if (!pendingQuestion?.question || documents.length === 0) return;
+    if (handledPendingQuestionRef.current === pendingQuestion.id) return;
+
+    handledPendingQuestionRef.current = pendingQuestion.id;
     onPendingQuestionHandled?.();
-    if (documents.length === 0) return;
-    void handleSubmit({ preventDefault() {} }, pendingQuestion);
+    void handleSubmit({ preventDefault() {} }, pendingQuestion.question);
   }, [pendingQuestion, documents.length]);
 
   const canAsk =
