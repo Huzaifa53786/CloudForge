@@ -32,10 +32,13 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Shared floating top navigation */
 .site-topbar {
-  position: relative;
+  position: absolute;
   z-index: 30;
+  top: 12px;
+  left: 14px;
+  right: 14px;
   height: 72px;
-  margin: 12px 14px 0;
+  margin: 0;
   padding: 0 22px 0 20px;
   display: flex;
   align-items: center;
@@ -243,7 +246,7 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Reference landing screen */
 .landing-stage {
   position: relative;
-  min-height: calc(100svh - 84px);
+  min-height: 100svh;
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -251,7 +254,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background-color: #83a8d3;
   background-image:
     linear-gradient(180deg, rgba(21, 54, 96, .10) 0%, rgba(255,255,255,.02) 43%, rgba(22,54,95,.17) 100%),
-    url("https://images.unsplash.com/photo-1765892410152-58fb3bde84f5?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000");
+    url("/cloudforge-sky.jpg");
   background-size: cover;
   background-position: center 49%;
   background-repeat: no-repeat;
@@ -260,7 +263,7 @@ button { -webkit-tap-highlight-color: transparent; }
   position: relative;
   z-index: 2;
   width: min(760px, 88vw);
-  margin: clamp(86px, 14.4vh, 140px) 0 190px clamp(32px, 6.2vw, 100px);
+  margin: clamp(185px, 24vh, 245px) 0 190px clamp(32px, 6.2vw, 100px);
 }
 .azure-badge {
   width: fit-content;
@@ -439,8 +442,8 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Focused secondary views, retaining the original app capabilities */
 .workspace-page {
-  min-height: calc(100svh - 84px);
-  padding: 42px 28px 55px;
+  min-height: 100svh;
+  padding: 112px 28px 55px;
   background: #f4f7fd;
 }
 .workspace-page-inner { width: min(1240px, 100%); margin: 0 auto; }
@@ -578,8 +581,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Responsive behaviour */
 @media (max-width: 900px) {
   .site-topbar { height: 66px; border-radius: 18px; padding: 0 17px; }
-  .landing-stage { min-height: calc(100svh - 78px); background-position: 57% center; }
-  .landing-copy { margin-top: clamp(75px, 12vh, 112px); margin-left: 5vw; }
+  .landing-stage { min-height: 100svh; background-position: 57% center; }
+  .landing-copy { margin-top: clamp(185px, 23vh, 220px); margin-left: 5vw; }
+  .workspace-page { padding-top: 105px; }
   .landing-copy h1 { letter-spacing: -2.8px; }
   .landing-copy h1 strong { letter-spacing: -3px; }
   .hero-composer-shell { width: calc(100% - 42px); min-height: 100px; padding: 12px 15px; }
@@ -590,7 +594,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 640px) {
-  .site-topbar { height: 60px; margin: 8px 8px 0; padding: 0 12px; border-radius: 15px; }
+  .site-topbar { height: 60px; top: 8px; left: 8px; right: 8px; padding: 0 12px; border-radius: 15px; }
   .topbar-leading { gap: 13px; }
   .menu-trigger { width: 36px; height: 40px; }
   .menu-trigger svg { width: 23px; }
@@ -600,8 +604,9 @@ button { -webkit-tap-highlight-color: transparent; }
   .profile-trigger { gap: 5px; }
   .profile-initials { width: 36px; height: 36px; flex-basis: 36px; font-size: 14px; }
   .profile-trigger > svg { width: 16px; }
-  .landing-stage { min-height: calc(100svh - 68px); background-position: 59% center; }
-  .landing-copy { width: 89%; margin: 78px auto 220px; }
+  .landing-stage { min-height: 100svh; background-position: 59% center; }
+  .landing-copy { width: 89%; margin: 145px auto 220px; }
+  .workspace-page { padding-top: 88px; }
   .azure-badge { min-height: 42px; gap: 8px; padding: 6px 12px 6px 9px; font-size: 11px; }
   .azure-mark { width: 32px; height: 28px; flex-basis: 32px; }
   .landing-copy h1 { margin: 28px 0 12px; font-size: clamp(43px, 11vw, 60px); letter-spacing: -2.6px; }
